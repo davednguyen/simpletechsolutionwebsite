@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Diabetes Tracker for iPhone — Simple, Private Blood Sugar Tracking</title>
+  <meta name="description" content="Log blood sugar readings and meals in seconds, filter your history, and see clear trends. Built for pregnancy, private by design — your data stays on your iPhone.">
+  <link rel="icon" type="image/png" href="assets/app-icon.png">
+  <link rel="apple-touch-icon" href="assets/app-icon.png">
+
+  <!-- Social previews -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Diabetes Tracker for iPhone">
+  <meta property="og:description" content="Simple, private blood sugar tracking during pregnancy. Your data stays on your iPhone.">
+  <meta property="og:image" content="assets/app-icon.png">
+  <meta name="twitter:card" content="summary">
+
+  <style>
+    :root {
+      --teal: #0d9488;
+      --teal-dark: #115e59;
+      --teal-soft: #ccfbf1;
+      --bg: #faf8ff;
+      --surface: #ffffff;
+      --subtle: #f2f3ff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-2: #64748b;
+      --text-3: #94a3b8;
+      --low: #ef4444;
+      --high: #f59e0b;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --radius: 22px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0b1220;
+        --surface: #111a2c;
+        --subtle: #18233a;
+        --border: #233149;
+        --text: #e2e8f0;
+        --text-2: #9aa8bd;
+        --text-3: #6b7a90;
+        --teal-soft: #0f3b39;
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 17px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { max-width: 100%; display: block; }
+    a { color: var(--teal); }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 10;
+      background: color-mix(in srgb, var(--bg) 85%, transparent);
+      backdrop-filter: saturate(180%) blur(14px);
+      -webkit-backdrop-filter: saturate(180%) blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--text); text-decoration: none; }
+    .brand img { width: 34px; height: 34px; border-radius: 8px; }
+    .nav-links { display: flex; gap: 22px; align-items: center; font-size: 15px; }
+    .nav-links a { color: var(--text-2); text-decoration: none; }
+    .nav-links a:hover { color: var(--text); }
+    @media (max-width: 720px) { .nav-links a:not(.btn) { display: none; } }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 14px 22px; border-radius: 14px;
+      font-weight: 600; text-decoration: none; transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-dark { background: var(--text); color: var(--bg); }
+    .btn-teal { background: var(--teal); color: #fff; box-shadow: 0 8px 20px rgba(13, 148, 136, .3); }
+    .btn-small { padding: 9px 14px; font-size: 14px; border-radius: 11px; }
+    .btn svg { width: 20px; height: 20px; flex: none; }
+
+    /* Hero */
+    .hero {
+      position: relative; overflow: hidden;
+      padding: 80px 0 40px;
+    }
+    .hero::before, .hero::after {
+      content: ""; position: absolute; border-radius: 50%; filter: blur(70px); opacity: .55; z-index: -1;
+    }
+    .hero::before { width: 520px; height: 520px; background: #5eead4; top: -180px; left: -160px; }
+    .hero::after { width: 420px; height: 420px; background: #99f6e4; bottom: -160px; right: -120px; }
+    .hero-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; }
+    .hero-grid > *, .features > *, .split > * { min-width: 0; }
+    body { overflow-x: hidden; }
+    .eyebrow {
+      display: inline-block; padding: 6px 12px; border-radius: 999px;
+      background: var(--teal-soft); color: var(--teal-dark); font-size: 14px; font-weight: 600;
+    }
+    @media (prefers-color-scheme: dark) { .eyebrow { color: #5eead4; } }
+    h1 { font-size: clamp(38px, 5.4vw, 62px); line-height: 1.05; letter-spacing: -0.02em; margin: 18px 0 16px; }
+    .lead { font-size: 20px; color: var(--text-2); max-width: 34em; margin: 0 0 28px; }
+    .cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .cta-note { font-size: 14px; color: var(--text-3); margin-top: 14px; }
+    .hero-phone { display: flex; justify-content: center; }
+    @media (max-width: 860px) {
+      .hero { padding-top: 48px; }
+      .hero-grid { grid-template-columns: 1fr; }
+      .hero-phone { order: -1; }
+    }
+
+    /* Phone mockup */
+    .phone {
+      width: min(300px, 78vw); padding: 10px; border-radius: 46px;
+      background: #0f172a; box-shadow: 0 30px 60px rgba(15, 23, 42, .25), inset 0 0 0 2px #334155;
+    }
+    .phone img { border-radius: 37px; width: 100%; height: auto; }
+
+    /* Sections */
+    section { padding: 72px 0; scroll-margin-top: 64px; }
+    .section-head { text-align: center; max-width: 680px; margin: 0 auto 40px; }
+    h2 { font-size: clamp(30px, 3.6vw, 42px); letter-spacing: -0.015em; line-height: 1.15; margin: 0 0 12px; }
+    .section-head p { color: var(--text-2); margin: 0; font-size: 18px; }
+
+    /* Video */
+    .video {
+      position: relative; aspect-ratio: 16 / 9; max-width: 960px; margin: 0 auto;
+      border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); background: #000;
+    }
+    .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+    /* Features */
+    .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    @media (max-width: 900px) { .features { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .features { grid-template-columns: 1fr; } }
+    .feature {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 24px; box-shadow: var(--shadow);
+    }
+    .feature .ico {
+      width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+      background: var(--teal-soft); color: var(--teal); margin-bottom: 14px;
+    }
+    .feature .ico svg { width: 24px; height: 24px; }
+    .feature h3 { margin: 0 0 6px; font-size: 19px; }
+    .feature p { margin: 0; color: var(--text-2); font-size: 16px; }
+
+    /* Screens */
+    .screens { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; justify-items: center; }
+    .screens figure { margin: 0; text-align: center; }
+    .screens figcaption { margin-top: 16px; font-weight: 600; }
+    .screens figcaption span { display: block; font-weight: 400; color: var(--text-2); font-size: 15px; }
+    @media (max-width: 860px) {
+      .screens { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 76%;
+                 overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 12px; justify-items: stretch; }
+      .screens figure { scroll-snap-align: center; }
+      .screens .phone { width: 100%; }
+    }
+
+    /* Privacy + Pro */
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 800px) { .split { grid-template-columns: 1fr; } }
+    .panel {
+      border-radius: var(--radius); padding: 32px; border: 1px solid var(--border); background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+    .panel.teal { background: linear-gradient(145deg, #0d9488, #115e59); color: #fff; border: 0; }
+    .panel.teal p, .panel.teal li { color: rgba(255, 255, 255, .88); }
+    .panel h3 { font-size: 24px; margin: 0 0 10px; }
+    .panel p { color: var(--text-2); margin: 0 0 16px; }
+    .checks { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+    .checks li { display: flex; gap: 10px; align-items: flex-start; color: var(--text-2); }
+    .checks li::before {
+      content: ""; flex: none; width: 20px; height: 20px; margin-top: 3px; border-radius: 50%;
+      background: var(--teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat;
+    }
+    .panel.teal .checks li::before { background-color: rgba(255, 255, 255, .22); }
+
+    /* FAQ */
+    .faq { max-width: 760px; margin: 0 auto; display: grid; gap: 12px; }
+    details {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 18px 22px;
+    }
+    summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; color: var(--teal); font-size: 22px; line-height: 1; }
+    details[open] summary::after { content: "–"; }
+    details p { color: var(--text-2); margin: 12px 0 0; }
+
+    /* Final CTA */
+    .final { text-align: center; }
+    .final img { width: 96px; height: 96px; border-radius: 22px; margin: 0 auto 18px; box-shadow: var(--shadow); }
+    .final .cta { justify-content: center; }
+
+    footer { border-top: 1px solid var(--border); padding: 32px 0 48px; color: var(--text-3); font-size: 14px; }
+    .foot { display: flex; flex-wrap: wrap; gap: 16px 28px; justify-content: space-between; }
+    .foot nav { display: flex; gap: 20px; flex-wrap: wrap; }
+    .foot a { color: var(--text-2); text-decoration: none; }
+    .disclaimer { margin-top: 18px; max-width: 70em; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="#top"><img src="assets/app-icon.png" alt="">Diabetes Tracker</a>
+      <nav class="nav-links">
+        <a href="#video">Watch</a>
+        <a href="#features">Features</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#faq">FAQ</a>
+        <!-- TODO: replace href with the App Store link, e.g. https://apps.apple.com/app/id0000000000 -->
+        <a class="btn btn-dark btn-small app-store-link" href="#download">Download</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <span class="eyebrow">For iPhone · Made for pregnancy</span>
+          <h1>Simple, private blood sugar tracking.</h1>
+          <p class="lead">Log a reading and everything you ate in seconds, see at a glance whether you're in range, and spot trends before your next appointment.</p>
+          <div class="cta" id="download">
+            <!-- TODO: replace href with the App Store link -->
+            <a class="btn btn-dark app-store-link" href="#download" aria-label="Download Diabetes Tracker on the App Store">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
+              Download on the App Store
+            </a>
+            <a class="btn btn-teal" href="#video">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+              Watch the video
+            </a>
+          </div>
+          <p class="cta-note">Free to download · Optional Pro upgrade · No account required</p>
+        </div>
+        <div class="hero-phone">
+          <div class="phone"><img src="assets/screen-log.png" alt="Log Blood Sugar screen showing a 108 mg/dL reading marked In Range, After Meal context and two foods" width="824" height="1824"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Video -->
+    <section id="video">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>See it in action</h2>
+          <p>A 45-second tour: log a reading, add your meal, filter your history and understand your trends.</p>
+        </div>
+        <div class="video">
+          <iframe
+            src="https://www.youtube.com/embed/rR_podtwNk4"
+            title="Diabetes Tracker for IOS"
+            loading="lazy"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allowfullscreen></iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features">
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Everything you need. Nothing you don't.</h2>
+          <p>Designed to make the daily routine of checking your blood sugar quick and calm.</p>
+        </div>
+        <div class="features">
+          <article class="feature">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5S5.5 10 5.5 14.5a6.5 6.5 0 0013 0C18.5 10 12 2.5 12 2.5z"/></svg></div>
+            <h3>Log in seconds</h3>
+            <p>Type or nudge your reading with + and –, and a live gauge shows instantly whether it's low, in range or high.</p>
+          </article>
+          <article class="feature">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></div>
+            <h3>Every meal, every food</h3>
+            <p>Add as many foods as you ate to a single reading, with serving sizes and calories, plus notes on activity or symptoms.</p>
+          </article>
+          <article class="feature">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+            <h3>Meal context</h3>
+            <p>Tag each reading as Fasting, Before Meal, After Meal or Bedtime, each checked against its own target range.</p>
+          </article>
+          <article class="feature">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg></div>
+            <h3>History that filters</h3>
+            <p>Jump straight to fasting or after-meal readings, or just the alerts, with a weekly summary always at the top.</p>
+          </article>
+          <article class="feature">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-5 4 4 8-8"/><path d="M15 8h5v5"/></svg></div>
+            <h3>Clear insights</h3>
+            <p>Mean glucose, time in range and a trend chart over 7, 14 or 30 days, broken down by meal context.</p>
+          </article>
+          <article class="feature">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg></div>
+            <h3>Gentle reminders</h3>
+            <p>Set reminders so you never miss a check, and adjust your target ranges to match your care plan.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screens -->
+    <section>
+      <div class="wrap">
+        <div class="section-head">
+          <h2>Clean, calm, and easy to read</h2>
+          <p>Built with the look and feel of iOS, so it feels right at home on your iPhone.</p>
+        </div>
+        <div class="screens">
+          <figure>
+            <div class="phone"><img src="assets/screen-log.png" alt="Log Blood Sugar screen" loading="lazy" width="824" height="1824"></div>
+            <figcaption>Log<span>Reading, context and foods</span></figcaption>
+          </figure>
+          <figure>
+            <div class="phone"><img src="assets/screen-history.png" alt="History screen with filters and weekly summary" loading="lazy" width="824" height="1824"></div>
+            <figcaption>History<span>Filters &amp; weekly summary</span></figcaption>
+          </figure>
+          <figure>
+            <div class="phone"><img src="assets/screen-insights.png" alt="Insights screen with time in range and trend chart" loading="lazy" width="824" height="1824"></div>
+            <figcaption>Insights<span>Targets &amp; trends</span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Privacy + Pro -->
+    <section id="privacy">
+      <div class="wrap split">
+        <div class="panel">
+          <h3>Private by design</h3>
+          <p>Your health data is yours. Diabetes Tracker keeps it on your iPhone. Nothing is uploaded, and nothing is sold.</p>
+          <ul class="checks">
+            <li>All readings stay on your device</li>
+            <li>No account or sign-up required</li>
+            <li>Lock the app with Face ID or your passcode</li>
+            <li>We never sell your health data</li>
+          </ul>
+        </div>
+        <div class="panel teal">
+          <h3>Diabetes Tracker Pro</h3>
+          <p>Bring your numbers to your next appointment.</p>
+          <ul class="checks">
+            <li>Export PDF reports to share with your doctor</li>
+            <li>Export your data as CSV</li>
+            <li>Ad-free experience</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq">
+      <div class="wrap">
+        <div class="section-head"><h2>Questions</h2></div>
+        <div class="faq">
+          <details>
+            <summary>Who is Diabetes Tracker for?</summary>
+            <p>It's designed for anyone who needs to check their blood sugar several times a day, especially during pregnancy, when readings are tied to fasting and meals.</p>
+          </details>
+          <details>
+            <summary>Where is my data stored?</summary>
+            <p>On your iPhone. Readings, foods and notes stay on your device. Nothing is uploaded or sold. See our <a href="https://simple-tech-solution.com/diabetestrackerprivacypolicy.html">privacy policy</a> for details.</p>
+          </details>
+          <details>
+            <summary>Can I share my readings with my doctor?</summary>
+            <p>Yes. With Pro you can export a PDF report or a CSV file and share it by email, AirDrop or any app you like.</p>
+          </details>
+          <details>
+            <summary>Can I change the target ranges?</summary>
+            <p>Yes. Each meal context (Fasting, Before Meal, After Meal, Bedtime) has its own target range, which you can adjust to match the plan from your care team.</p>
+          </details>
+          <details>
+            <summary>Is it free?</summary>
+            <p>Diabetes Tracker is free to download and use, with ads. An optional Pro upgrade adds PDF &amp; CSV reports and removes ads.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="final">
+      <div class="wrap">
+        <img src="assets/app-icon.png" alt="Diabetes Tracker app icon" width="96" height="96">
+        <h2>Log it. Learn from it. Stay on track.</h2>
+        <p class="lead" style="margin: 0 auto 26px;">Download Diabetes Tracker for iPhone today.</p>
+        <div class="cta">
+          <!-- TODO: replace href with the App Store link -->
+          <a class="btn btn-dark app-store-link" href="#download">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/></svg>
+            Download on the App Store
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot">
+        <span>© <span id="year">2026</span> Simple Tech Solution LLC</span>
+        <nav>
+          <a href="https://simple-tech-solution.com/diabetestrackerprivacypolicy.html">Privacy Policy</a>
+          <a href="mailto:contact@simple-tech-solution.com">Contact Support</a>
+        </nav>
+      </div>
+      <p class="disclaimer">Diabetes Tracker is not a medical device and is not a substitute for professional medical advice, diagnosis or treatment. Always follow the guidance of your doctor or care team.</p>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
