@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BabyKicks – Simple, private baby kick counter</title>
+<meta name="description" content="BabyKicks helps you count your baby's kicks in seconds, spot daily patterns and share a clear summary with your doctor. Your data stays on your phone.">
+<meta property="og:title" content="BabyKicks – Simple, private baby kick counter">
+<meta property="og:description" content="Count kicks with one tap, see patterns, and share a report with your doctor.">
+<meta property="og:image" content="https://img.youtube.com/vi/_sfA2Bx0yNM/maxresdefault.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+ --p:#a62d53;--p2:#c7476b;--soft:#ffacc5;
+ --bg:light-dark(#fff8f8,#1d1013);--band:light-dark(#ffe3eb,#2c171d);
+ --ink:light-dark(#2b1118,#fbe9ee);--muted:light-dark(#6e4a54,#d6b4bf);--card:light-dark(#fff,#2a161c)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1180px;margin:auto;padding:0 20px}
+h1,h2,h3{line-height:1.08;margin:0 0 14px;font-weight:900}
+h1{font-size:clamp(36px,5.5vw,56px)}h2{font-size:clamp(28px,4vw,42px)}h3{font-size:20px}
+p{margin:0 0 14px}
+nav{background:var(--p);color:#fff}
+nav .wrap{display:flex;align-items:center;gap:20px;min-height:64px;flex-wrap:wrap}
+nav b{font-size:22px;display:flex;align-items:center;gap:10px;margin-right:auto}
+nav a{text-decoration:none;font-weight:700}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:12px 24px;border-radius:999px;background:#fff;color:var(--p);font-weight:900;text-decoration:none}
+.btn.alt{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #fff}
+.btn:focus-visible,a:focus-visible{outline:3px solid var(--soft);outline-offset:3px}
+.hero{background:linear-gradient(160deg,var(--p) 0%,var(--p2) 100%);color:#fff;padding:56px 0 72px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:48px;align-items:center}
+.hero p{font-size:19px;color:#ffe6ee;max-width:34em}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.video{position:relative;aspect-ratio:16/9;border-radius:22px;overflow:hidden;box-shadow:0 30px 60px rgba(60,0,20,.35);background:#000}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.small{font-size:14px;color:var(--muted)}
+.hero .small{color:#ffd3e0}
+section{padding:72px 0}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:32px}
+.step{background:var(--card);border-radius:20px;padding:26px;box-shadow:0 6px 24px rgba(166,45,83,.1)}
+.step i{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;background:var(--band);color:var(--p);font-style:normal;font-weight:900;font-size:22px;margin-bottom:14px}
+.step p{color:var(--muted);margin:0}
+.band{background:var(--band)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
+ul.ticks{list-style:none;padding:0;margin:18px 0 0}
+ul.ticks li{padding:8px 0 8px 36px;position:relative}
+ul.ticks li::before{content:"";position:absolute;left:0;top:11px;width:22px;height:22px;border-radius:50%;background:var(--p) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12l4 4 8-8' stroke='white' stroke-width='3' fill='none'/%3E%3C/svg%3E") center/16px no-repeat}
+.phone{max-width:300px;margin:auto;background:#1b0b10;border-radius:44px;padding:12px;box-shadow:0 24px 50px rgba(60,0,20,.3)}
+.screen{background:#fff8f8;color:#2b1118;border-radius:34px;padding:26px 20px;text-align:center}
+.screen .ring{width:170px;height:170px;margin:18px auto;border-radius:50%;background:conic-gradient(var(--p) 0 70%,#ffd6e2 70% 100%);display:grid;place-items:center}
+.screen .ring span{width:136px;height:136px;border-radius:50%;background:#fff8f8;display:grid;place-items:center;font-size:44px;font-weight:900;color:var(--p);line-height:1}
+.screen .ring small{display:block;font-size:13px;color:#6e4a54;font-weight:700}
+.screen .tap{background:var(--p);color:#fff;border-radius:999px;padding:14px;font-weight:900}
+.bars{display:flex;align-items:flex-end;gap:8px;height:110px;margin:16px 0 6px}
+.bars div{flex:1;background:var(--p2);border-radius:6px 6px 0 0}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:32px}
+.plan{background:var(--card);border-radius:20px;padding:28px;border:2px solid transparent}
+.plan.hi{border-color:var(--p)}
+.plan h3{color:var(--p)}
+.faq details{background:var(--card);border-radius:16px;padding:18px 22px;margin-bottom:12px}
+.faq summary{font-weight:800;cursor:pointer;min-height:28px}
+.faq details p{margin:12px 0 0;color:var(--muted)}
+.final{background:var(--p);color:#fff;text-align:center}
+.final p{color:#ffe6ee}
+.final .cta{justify-content:center}
+footer{padding:32px 0;font-size:14px;color:var(--muted)}
+footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+@media(max-width:900px){.hero .wrap,.split{grid-template-columns:1fr}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.plans{grid-template-columns:1fr}}
+@media(max-width:520px){.steps{grid-template-columns:1fr}nav .links{display:none}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+ <b><svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#fff"/><path d="M32 50s-16-9.5-16-21a9 9 0 0 1 16-5.6A9 9 0 0 1 48 29c0 11.5-16 21-16 21z" fill="#a62d53"/></svg>BabyKicks</b>
+ <span class="links"><a href="#how">How it works</a> &nbsp; <a href="#features">Features</a> &nbsp; <a href="#faq">FAQ</a></span>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+ <div>
+  <h1>Count your baby's kicks in seconds</h1>
+  <p>BabyKicks makes daily kick counting calm and simple. Tap once for every movement, see your patterns over time, and bring a clear summary to your next check-up.</p>
+  <div class="cta">
+   <a class="btn" href="https://play.google.com/store/apps/details?id=com.simpletechsolution.babykicks">Get it on Google Play</a>
+   <a class="btn alt" href="#how">See how it works</a>
+  </div>
+  <p class="small" style="margin-top:18px">Free to use · No account needed · Your data stays on your phone</p>
+ </div>
+ <div class="video">
+  <iframe src="https://www.youtube.com/embed/_sfA2Bx0yNM" title="BabyKicks app" loading="lazy"
+   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+   referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+ </div>
+</div></header>
+
+<section id="how"><div class="wrap">
+ <h2>How it works</h2>
+ <p class="small">Four steps, about as long as a cup of tea.</p>
+ <div class="steps">
+  <div class="step"><i>1</i><h3>Start a session</h3><p>Pick a quiet moment when your baby is usually active and press start.</p></div>
+  <div class="step"><i>2</i><h3>Tap every kick</h3><p>One big button. The timer and count run for you, so you can just relax.</p></div>
+  <div class="step"><i>3</i><h3>Spot patterns</h3><p>Daily charts show how often and when your baby is most active.</p></div>
+  <div class="step"><i>4</i><h3>Share with your doctor</h3><p>Turn your history into a tidy PDF or CSV report to bring to appointments.</p></div>
+ </div>
+</div></section>
+
+<section id="features" class="band"><div class="wrap split">
+ <div class="phone"><div class="screen">
+  <strong>Today's session</strong>
+  <div class="ring"><span>7<small>of 10 kicks</small></span></div>
+  <div class="small" style="margin-bottom:14px">⏱ 18:42 elapsed</div>
+  <div class="tap">Tap for a kick</div>
+ </div></div>
+ <div>
+  <h2>Everything you need, nothing you don't</h2>
+  <p>Designed for tired hands and busy days, with big buttons and gentle colours.</p>
+  <ul class="ticks">
+   <li><b>One-tap kick counting</b> with a built-in session timer</li>
+   <li><b>History of every session</b>, easy to review day by day</li>
+   <li><b>Insights</b> showing kicks per day and session duration</li>
+   <li><b>App lock</b> with your fingerprint or face</li>
+   <li><b>Private by design:</b> no sign-up, records stay on your device</li>
+  </ul>
+ </div>
+</div></section>
+
+<section><div class="wrap split">
+ <div>
+  <h2>See the bigger picture</h2>
+  <p>Kick counting is most useful over time. BabyKicks turns each session into simple charts, so you notice what's normal for <em>your</em> baby and can tell if something changes.</p>
+  <p class="small">BabyKicks is a tracking tool, not a medical device. If you notice fewer movements or anything worries you, contact your midwife or doctor straight away.</p>
+ </div>
+ <div class="step">
+  <h3>Kicks per day</h3>
+  <div class="bars" aria-hidden="true"><div style="height:62%"></div><div style="height:78%"></div><div style="height:55%"></div><div style="height:90%"></div><div style="height:70%"></div><div style="height:84%"></div><div style="height:96%"></div></div>
+  <p class="small" style="margin:0">Mon – Sun · illustration</p>
+ </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+ <h2>Free, with an optional upgrade</h2>
+ <div class="plans">
+  <div class="plan"><h3>Free</h3><p>Unlimited kick sessions, history and insights. Supported by ads.</p></div>
+  <div class="plan"><h3>Remove Ads</h3><p>A one-time purchase for a clean, ad-free experience. Yours forever.</p></div>
+  <div class="plan hi"><h3>BabyKicks Pro</h3><p>No ads, plus a doctor-ready kick summary and PDF &amp; CSV export. Monthly, cancel anytime in Google Play.</p></div>
+ </div>
+ <p class="small" style="margin-top:16px">Prices are shown in the app and set by Google Play for your country.</p>
+</div></section>
+
+<section id="faq" class="faq"><div class="wrap">
+ <h2>Questions</h2>
+ <details><summary>Do I need an account?</summary><p>No. Open the app and start counting. There's nothing to sign up for.</p></details>
+ <details><summary>Where is my data stored?</summary><p>Your kick records are stored on your phone only. You choose if and when to export or share them.</p></details>
+ <details><summary>When should I start counting kicks?</summary><p>Many care providers suggest daily counting from around the third trimester. Follow the advice of your own midwife or doctor.</p></details>
+ <details><summary>Which phones are supported?</summary><p>Android 9 or newer.</p></details>
+ <details><summary>How do I cancel Pro?</summary><p>Manage or cancel your subscription anytime from Google Play › Payments &amp; subscriptions.</p></details>
+</div></section>
+
+<section class="final"><div class="wrap">
+ <h2>Start counting today</h2>
+ <p>Feel more connected to your baby, one kick at a time.</p>
+ <div class="cta"><a class="btn" href="https://play.google.com/store/apps/details?id=com.simpletechsolution.babykicks">Get it on Google Play</a></div>
+</div></section>
+
+<footer><div class="wrap">
+ <span>© 2026 Simple Tech Solution · BabyKicks</span>
+ <span>BabyKicks does not provide medical advice. Always consult your healthcare provider.</span>
+</div></footer>
+</body>
+</html>
